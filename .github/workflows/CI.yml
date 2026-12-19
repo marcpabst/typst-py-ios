@@ -209,13 +209,29 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.rust }}
+      # cibuildwheel's iOS build environment reports an iOS platform, so pip
+      # cannot install maturin's (macOS) wheels there and falls back to the
+      # sdist, which fails. Install maturin for the host instead and expose it
+      # to the isolated build. maturin 1.14.1-1.16.0 cannot link abi3
+      # extensions for iOS (PyO3/maturin#3365), hence the pin.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install host maturin
+        run: |
+          python -m pip install --target "$RUNNER_TEMP/maturin" "maturin==1.14.0"
+          echo "$RUNNER_TEMP/maturin/bin" >> "$GITHUB_PATH"
       - uses: pypa/cibuildwheel@v3.4.1
         env:
           CIBW_PLATFORM: ios
           CIBW_ARCHS: ${{ matrix.arch }}_${{ matrix.platform_id }}
           CIBW_BUILD: "cp313-* cp314-*"
-          # Needed if maturin builds for the host instead of the iOS target.
-          CARGO_BUILD_TARGET: ${{ matrix.rust }}
+          CIBW_BUILD_FRONTEND: "build; args: --no-isolation --skip-dependency-check"
+          # PATH is rewritten for iOS builds; list every tool the build uses.
+          CIBW_XBUILD_TOOLS: maturin cargo rustc rustup
+          CIBW_ENVIRONMENT: >-
+            PYTHONPATH="$RUNNER_TEMP/maturin"
+            CARGO_BUILD_TARGET=${{ matrix.rust }}
       - name: Upload wheels
         uses: actions/upload-artifact@v4
         with:
