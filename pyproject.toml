@@ -3,7 +3,7 @@ requires = ["maturin>=1.0,<2.0"]
 build-backend = "maturin"
 
 [project]
-name = "typst"
+name = "typst2"
 requires-python = ">=3.9"
 classifiers = [
     "Programming Language :: Rust",
@@ -19,10 +19,10 @@ readme = "README.md"
 
 [project.urls]
 
-Homepage = "https://github.com/messense/typst-py/"
-Repository = "https://github.com/messense/typst-py"
-Readme = "https://github.com/messense/typst-py/blob/main/README.md"
-Documentation = "https://github.com/messense/typst-py/blob/main/README.md"
+Homepage = "https://github.com/marcpabst/typst-py-ios/"
+Repository = "https://github.com/marcpabst/typst-py-ios"
+Readme = "https://github.com/marcpabst/typst-py-ios/blob/main/README.md"
+Documentation = "https://github.com/marcpabst/typst-py-ios/blob/main/README.md"
 
 [dependency-groups]
 dev = [
