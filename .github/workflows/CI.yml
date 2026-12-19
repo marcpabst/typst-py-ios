@@ -209,7 +209,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.rust }}
-      - uses: pypa/cibuildwheel@v3
+      - uses: pypa/cibuildwheel@v3.4.1
         env:
           CIBW_PLATFORM: ios
           CIBW_ARCHS: ${{ matrix.arch }}_${{ matrix.platform_id }}
