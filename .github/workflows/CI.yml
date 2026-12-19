@@ -196,6 +196,32 @@ jobs:
           name: wheels-pyodide
           path: dist-pyodide
 
+  ios:
+    runs-on: macos-latest
+    strategy:
+      matrix:
+        include:
+          - { platform_id: iphoneos, arch: arm64, rust: aarch64-apple-ios }
+          - { platform_id: iphonesimulator, arch: arm64, rust: aarch64-apple-ios-sim }
+          - { platform_id: iphonesimulator, arch: x86_64, rust: x86_64-apple-ios }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust }}
+      - uses: pypa/cibuildwheel@v3
+        env:
+          CIBW_PLATFORM: ios
+          CIBW_ARCHS: ${{ matrix.arch }}_${{ matrix.platform_id }}
+          CIBW_BUILD: "cp313-* cp314-*"
+          # Needed if maturin builds for the host instead of the iOS target.
+          CARGO_BUILD_TARGET: ${{ matrix.rust }}
+      - name: Upload wheels
+        uses: actions/upload-artifact@v4
+        with:
+          name: wheels-ios-${{ matrix.arch }}-${{ matrix.platform_id }}
+          path: wheelhouse
+
   sdist:
     runs-on: ubuntu-latest
     steps:
@@ -218,7 +244,7 @@ jobs:
     name: Release
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [linux, musllinux, windows, macos, pyodide, sdist]
+    needs: [linux, musllinux, windows, macos, ios, pyodide, sdist]
     steps:
       - uses: actions/download-artifact@v4
         with:
